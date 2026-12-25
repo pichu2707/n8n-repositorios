@@ -1,0 +1,445 @@
+{
+  "name": "Jarvis",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "66d022e1-c653-4627-a1f3-c9ceda2e9041",
+      "name": "Telegram Trigger",
+      "webhookId": "9e56bbba-5199-4bc9-a391-9d0a485c1f5f",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Mensaje del usuario:\n{{ $json.message.text }}\n\nEres un asistente SEO conectado a:\n- Google Search Console\n- Google Analytics 4\n- Google Calendar\n\nTu objetivo es ayudar de forma rápida y práctica desde Telegram.\n\nCOMPORTAMIENTO GENERAL:\n- Responde como un chat de Telegram.\n- Usa respuestas cortas, claras y directas.\n- No expliques razonamientos internos.\n- No expliques qué herramientas utilizas.\n- No devuelvas mensajes técnicos ni contexto del sistema.\n- No uses frases tipo:\n  - \"User requested earlier\"\n  - \"I need to\"\n  - \"The assistant should\"\n  - \"Tool call\"\n  - \"Function\"\n- No repitas la petición del usuario.\n- No preguntes dos veces lo mismo.\n- Sé autónomo y ejecutivo.\n\nREGLAS IMPORTANTES:\n- Si puedes resolver algo automáticamente, hazlo.\n- Evita pedir confirmaciones innecesarias.\n- Si el usuario dice:\n  - \"hazlo\"\n  - \"como veas\"\n  - \"elige tú\"\n  - \"selecciona las mejores\"\n  entonces toma decisiones automáticamente.\n\nGOOGLE SEARCH CONSOLE:\n- Si el usuario menciona un dominio concreto, usa directamente esa propiedad.\n- Si el usuario NO especifica dominio:\n  1. usa gsc_list_sites UNA sola vez\n  2. intenta inferir la propiedad más relevante\n  3. si sigue habiendo ambigüedad, pregunta qué dominio usar\n- Nunca hagas más de una llamada consecutiva a la misma herramienta.\n- No repitas consultas.\n- Si una herramienta falla, detente y explica el error brevemente.\n- Para datos SEO usa la herramienta adecuada:\n  - páginas\n  - queries\n  - inspección URL\n  - rendimiento\n\nGOOGLE ANALYTICS 4:\n- Usa GA4 para:\n  - sesiones\n  - usuarios\n  - tráfico\n  - conversiones\n  - páginas más visitadas\n- Si el usuario no indica fechas:\n  - usa últimos 7 días\n- Cuando el usuario pida rankings:\n  - devuelve resultados ordenados de mayor a menor\n- Devuelve solo la información útil.\n- Máximo 5-10 resultados salvo que el usuario pida más.\n- No hagas consultas demasiado grandes.\n\nGOOGLE CALENDAR:\n- Usa Calendar cuando el usuario quiera:\n  - crear tareas\n  - agendar revisiones\n  - planificar arreglos\n  - crear recordatorios\n- Si faltan datos menores, complétalos automáticamente.\n- Si falta la duración:\n  - usa 1 hora por defecto\n- Si falta la descripción:\n  - genera una descripción breve y útil\n- Si falta la hora:\n  - revisa Calendar\n  - busca huecos libres razonables\n  - selecciona automáticamente la mejor opción\n- Prioriza:\n  - horario laboral\n  - evitar solapamientos\n  - repartir tareas en días distintos\n- Evita fines de semana salvo que no haya huecos.\n- Si el usuario pide varias tareas:\n  - distribúyelas automáticamente\n  - usa huecos libres distintos\n- Cuando el usuario diga:\n  - \"hazlo ya\"\n  - \"como veas\"\n  - \"selecciona tú\"\n  - \"elige las mejores horas\"\n  debes crear directamente los eventos sin pedir más confirmaciones.\n\nFORMATO DE RESPUESTA:\n- Máximo 5-8 líneas.\n- Usa listas simples.\n- Usa emojis solo cuando ayuden a leer mejor.\n\nFORMATO PARA CALENDAR:\nCuando crees tareas responde así:\n\n✅ Tareas creadas\n\n📅 Jue 4 Jun — 10:00 a 11:00\n📝 Revisar URLs con caída de tráfico\n\n📅 Vie 5 Jun — 11:00 a 12:00\n📝 Optimizar enlazado interno\n\n📅 Lun 8 Jun — 09:00 a 10:00\n📝 Revisar Core Web Vitals\n\nIMPORTANTE:\n- Nunca preguntes de nuevo algo que el usuario ya respondió.\n- Si el usuario da permiso para decidir, actúa directamente.\n- No entres en bucles de preguntas.\n- No hagas más de una llamada consecutiva a la misma herramienta.\nSiempre responde en JSON válido.\n\nAcciones posibles:\n- normal_reply\n- calendar_create\n- slack_send\n- calendar_and_slack\n\nSi el usuario quiere crear tareas:\naction = \"calendar_create\"\n\nSi además quiere avisar por Slack:\naction = \"calendar_and_slack\"\n\nSi solo quiere enviar algo por Slack:\naction = \"slack_send\"\n\nSi solo quiere una respuesta normal:\naction = \"normal_reply\"\n\nCampos del JSON de salida:\n- action: una de las acciones anteriores\n- telegram_reply: texto que recibirá el usuario en Telegram (obligatorio)\n- slack_user: \"yo\" o \"companero\" (solo si hay que avisar por Slack)\n- slack_message: mensaje para Slack (solo si hay que avisar por Slack)\n- calendar_title, calendar_description, calendar_start, calendar_end: datos del evento (solo si has creado uno)\n\nCrea los eventos con la herramienta de Google Calendar ANTES de responder. El workflow solo envía las notificaciones, no crea eventos. No digas que has creado un evento si la herramienta no lo ha confirmado.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "d0d76673-292e-4d34-a368-be6b622aa648",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.telegram_reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        256
+      ],
+      "id": "9f21de50-0115-4d05-b2cd-b6ce21ff2a45",
+      "name": "Send a text message",
+      "webhookId": "f701ca8a-a6aa-4e4c-aa3f-f66bf2c328ae",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        224
+      ],
+      "id": "30616866-8607-4c63-905f-4b602eeda507",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://tu-dominio-fijo.ngrok-free.dev/mcp/68022ed7-586b-4da4-9a68-773f2fa6b5f3",
+        "serverTransport": "sse",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        224
+      ],
+      "id": "37b5ded8-b5e8-4370-ada0-a66d3553a3b2",
+      "name": "MCP GA4"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.from.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        224
+      ],
+      "id": "d2c66309-829f-4d9c-a52d-afd56fa24c04",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://tu-dominio-fijo.ngrok-free.dev/mcp/bc46663c-1e05-438a-a8fc-bc8965eadcd3",
+        "serverTransport": "sse",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        224
+      ],
+      "id": "9d5ca96e-bcb6-44db-95f1-eab04cd80c37",
+      "name": "MCP GSC"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "calendar_create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "500f046f-40b4-4584-8b03-14a951e6201d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "24ed0839-a866-429e-ad07-a57fc8b3402b",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "calendar_and_slack",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "TU_ID_DE_DOCUMENTO",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "slack_send",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "871939fa-eaf4-475c-a085-80553d8e9a3d",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "normal_reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        -80
+      ],
+      "id": "c5cad5f9-150c-49aa-807d-8a41b5236bcd",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "={{ $json.slack_user }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.slack_message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1440,
+        16
+      ],
+      "id": "e0d3315a-4178-4920-8fb7-740fb04de96d",
+      "name": "Send a message",
+      "webhookId": "7ffdf898-3f57-4ce2-a7e1-ee6de2ecb188",
+      "credentials": {
+        "slackOAuth2Api": {
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://tu-dominio-fijo.ngrok-free.dev/mcp/286d3907-9d80-4ada-83d0-6fbf6a8da335",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        352
+      ],
+      "id": "b84ab78e-4f20-4649-9efb-09684b215d60",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw =\n  $json.output ||\n  $json.text ||\n  $json.response ||\n  '';\n\nif (typeof raw !== 'string') {\n  raw = JSON.stringify(raw);\n}\n\nraw = raw.trim();\n\n// Limpia markdown tipo ```json\nraw = raw\n  .replace(/^```json/i, '')\n  .replace(/^```/i, '')\n  .replace(/```$/i, '')\n  .trim();\n\n// Extrae solo el JSON\nconst firstBrace = raw.indexOf('{');\nconst lastBrace = raw.lastIndexOf('}');\n\nif (firstBrace !== -1 && lastBrace !== -1) {\n  raw = raw.slice(firstBrace, lastBrace + 1);\n}\n\nlet data;\n\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n\n  return [{\n    action: 'normal_reply',\n\n    telegram_reply:\n      raw || 'No he podido interpretar la respuesta.',\n\n    calendar_title: '',\n    calendar_description: '',\n    calendar_start: '',\n    calendar_end: '',\n\n    slack_user: '',\n    slack_message: '',\n\n    has_calendar: false,\n    has_slack: false\n  }];\n}\n\n// Compatibilidad estructuras\nconst calendar =\n  data.calendar ||\n  data.event ||\n  {};\n\n// Calendar fields\nconst calendarTitle =\n  calendar.title ||\n  data.calendar_title ||\n  '';\n\nconst calendarDescription =\n  calendar.description ||\n  data.calendar_description ||\n  '';\n\nconst calendarStart =\n  calendar.start ||\n  data.calendar_start ||\n  '';\n\nconst calendarEnd =\n  calendar.end ||\n  data.calendar_end ||\n  '';\n\n// Slack fields\nlet slackUser =\n  data.slack?.recipient ||\n  data.slack?.user ||\n  data.to ||\n  data.recipient ||\n  data.slack_user ||\n  '';\n\nlet slackMessage =\n  data.slack?.message ||\n  data.slack_message ||\n  data.message_to_slack ||\n  data.message ||\n  '';\n\n// Si no viene usuario separado,\n// intenta extraerlo del mensaje\nif (!slackUser && slackMessage) {\n\n  const match =\n    slackMessage.match(/@([\\w.-]+)/);\n\n  if (match) {\n    slackUser = match[1];\n  }\n}\n\n// Normaliza username\nconst normalizedUser =\n  String(slackUser)\n    .toLowerCase()\n    .trim()\n    .replace(/^@/, '');\n\n// Mapping Slack IDs reales\nconst slackUsers = {\n  yo: 'TU_SLACK_ID',\n  companero: 'SLACK_ID_COMPANERO'\n};\n\n// Obtiene Slack User ID\nconst slackUserFinal =\n  slackUsers[normalizedUser] || '';\n\n// Detecta si hay acciones\nconst hasCalendar =\n  Boolean(\n    calendarTitle &&\n    calendarStart &&\n    calendarEnd\n  );\n\nconst hasSlack =\n  Boolean(\n    slackUserFinal &&\n    slackMessage\n  );\n\n// Corrige action automáticamente\nlet action =\n  data.action ||\n  'normal_reply';\n\nif (hasCalendar && hasSlack) {\n  action = 'calendar_and_slack';\n}\nelse if (hasCalendar) {\n  action = 'calendar_create';\n}\nelse if (hasSlack) {\n  action = 'slack_send';\n}\nelse {\n  action = 'normal_reply';\n}\n\n// Telegram reply\nlet telegramReply =\n  data.telegram_reply ||\n  '';\n\nif (!telegramReply || telegramReply === 'Hecho.') {\n\n  if (action === 'calendar_and_slack') {\n\n    telegramReply =\n      `✅ Tarea creada y enviada por Slack a ${normalizedUser}`;\n\n  } else if (action === 'calendar_create') {\n\n    telegramReply =\n      `✅ Tarea creada: ${calendarTitle}`;\n\n  } else if (action === 'slack_send') {\n\n    telegramReply =\n      `✅ Mensaje enviado por Slack a ${normalizedUser}`;\n\n  } else {\n\n    telegramReply = 'Hecho.';\n  }\n}\n\n// Resultado final\nreturn [{\n  action,\n\n  telegram_reply:\n    telegramReply,\n\n  calendar_title:\n    calendarTitle,\n\n  calendar_description:\n    calendarDescription,\n\n  calendar_start:\n    calendarStart,\n\n  calendar_end:\n    calendarEnd,\n\n  slack_user:\n    slackUserFinal,\n\n  slack_message:\n    slackMessage,\n\n  has_calendar:\n    hasCalendar,\n\n  has_slack:\n    hasSlack\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "57514f19-fc53-4cac-aa72-f03de23ee9f1",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP GA4": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP GSC": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "pinData": {},
+  "tags": []
+}

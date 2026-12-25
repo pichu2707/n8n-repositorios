@@ -1,0 +1,54 @@
+{
+  "name": "Ejem-MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "3f47826c-7c08-4c04-9800-5fa7d172fe93"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8d112c43-623c-488d-927d-9aa93bbda480",
+      "name": "MCP Server Trigger",
+      "webhookId": "3f47826c-7c08-4c04-9800-5fa7d172fe93"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-google-search-console.googleSearchConsoleTool",
+      "typeVersion": 1,
+      "position": [
+        96,
+        128
+      ],
+      "id": "64ab94fa-dbc1-4e91-822c-88d60c01fcc7",
+      "name": "List verified sites in Search Console",
+      "credentials": {
+        "googleSearchConsoleOAuth2Api": {
+          "name": "Google Search Console account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "List verified sites in Search Console": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

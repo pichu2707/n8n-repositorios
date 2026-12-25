@@ -1,0 +1,80 @@
+{
+  "name": "MCP-GA4-sites",
+  "nodes": [
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Obtiene el número de sesiones de Google Analytics 4 de los últimos 7 días para la propiedad configurada. No requiere argumentos.",
+        "propertyId": {
+          "__rl": true,
+          "value": "TU_PROPERTY_ID",
+          "mode": "list",
+          "cachedResultName": "Mi propiedad GA4",
+          "cachedResultUrl": "https://analytics.google.com/analytics/web/#/pTU_PROPERTY_ID/"
+        },
+        "metricsGA4": {
+          "metricValues": [
+            {
+              "listName": "sessions"
+            }
+          ]
+        },
+        "dimensionsGA4": {
+          "dimensionValues": [
+            {},
+            {
+              "listName": "pageLocation"
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleAnalyticsTool",
+      "typeVersion": 2,
+      "position": [
+        144,
+        256
+      ],
+      "id": "c8b82887-5edb-4abb-baad-90f5b3afd437",
+      "name": "Get a report in Google Analytics",
+      "credentials": {
+        "googleAnalyticsOAuth2": {
+          "name": "Google Analytics account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "68022ed7-586b-4da4-9a68-773f2fa6b5f3"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "017d2606-fa40-4f01-8562-340e04086a69",
+      "name": "MCP GA4",
+      "webhookId": "68022ed7-586b-4da4-9a68-773f2fa6b5f3"
+    }
+  ],
+  "connections": {
+    "Get a report in Google Analytics": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP GA4",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,521 @@
+{
+  "name": "Jarvis-free",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.telegram_reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1792,
+        736
+      ],
+      "id": "357f819a-41ce-4b53-95ff-b4af3c7accc8",
+      "name": "Send a text message",
+      "webhookId": "58591c9d-87dd-4952-966a-65e26af883ce",
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.from.id }}-v6"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        848
+      ],
+      "id": "72d208e7-128d-471d-b60a-65a65e2b51d3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "calendar_create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "500f046f-40b4-4584-8b03-14a951e6201d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "24ed0839-a866-429e-ad07-a57fc8b3402b",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "calendar_and_slack",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1d11b7b0-a00f-4ba1-a24d-f4b080cd4e9f",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "slack_send",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "871939fa-eaf4-475c-a085-80553d8e9a3d",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "normal_reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        336
+      ],
+      "id": "34a2f17b-d9cd-49d6-be3e-6036713b07ca",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw =\n  $json.output ||\n  $json.text ||\n  $json.response ||\n  '';\n\nif (typeof raw !== 'string') {\n  raw = JSON.stringify(raw);\n}\n\nraw = raw.trim();\nraw = raw.replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n\n// Limpia markdown tipo ```json\nraw = raw\n  .replace(/^```json/i, '')\n  .replace(/^```/i, '')\n  .replace(/```$/i, '')\n  .trim();\n\n// Extrae solo el JSON\nconst firstBrace = raw.indexOf('{');\nconst lastBrace = raw.lastIndexOf('}');\n\nif (firstBrace !== -1 && lastBrace !== -1) {\n  raw = raw.slice(firstBrace, lastBrace + 1);\n}\n\nlet data;\n\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n\n  return [{\n    action: 'normal_reply',\n\n    telegram_reply:\n      raw || 'No he podido interpretar la respuesta.',\n\n    calendar_title: '',\n    calendar_description: '',\n    calendar_start: '',\n    calendar_end: '',\n\n    slack_user: '',\n    slack_message: '',\n\n    has_calendar: false,\n    has_slack: false\n  }];\n}\n\n// Compatibilidad estructuras\nconst calendar =\n  data.calendar ||\n  data.event ||\n  {};\n\n// Calendar fields\nconst calendarTitle =\n  calendar.title ||\n  data.calendar_title ||\n  '';\n\nconst calendarDescription =\n  calendar.description ||\n  data.calendar_description ||\n  '';\n\nconst calendarStart =\n  calendar.start ||\n  data.calendar_start ||\n  '';\n\nconst calendarEnd =\n  calendar.end ||\n  data.calendar_end ||\n  '';\n\n// Slack fields\nlet slackUser =\n  data.slack?.recipient ||\n  data.slack?.user ||\n  data.to ||\n  data.recipient ||\n  data.slack_user ||\n  '';\n\nlet slackMessage =\n  data.slack?.message ||\n  data.slack_message ||\n  data.message_to_slack ||\n  data.message ||\n  '';\n\n// Si no viene usuario separado,\n// intenta extraerlo del mensaje\nif (!slackUser && slackMessage) {\n\n  const match =\n    slackMessage.match(/@([\\w.-]+)/);\n\n  if (match) {\n    slackUser = match[1];\n  }\n}\n\n// Normaliza username\nconst normalizedUser =\n  String(slackUser)\n    .toLowerCase()\n    .trim()\n    .replace(/^@/, '');\n\n// Mapping Slack IDs reales\nconst slackUsers = {\n  yo: 'TU_SLACK_ID',\n  companero: 'SLACK_ID_COMPANERO'\n};\n\n// Obtiene Slack User ID\nconst slackUserFinal =\n  slackUsers[normalizedUser] || '';\n\n// Detecta si hay acciones\nconst hasCalendar =\n  Boolean(\n    calendarTitle &&\n    calendarStart &&\n    calendarEnd\n  );\n\nconst hasSlack =\n  Boolean(\n    slackUserFinal &&\n    slackMessage\n  );\n\n// Corrige action automáticamente\nlet action =\n  data.action ||\n  'normal_reply';\n\nif (hasCalendar && hasSlack) {\n  action = 'calendar_and_slack';\n}\nelse if (hasCalendar) {\n  action = 'calendar_create';\n}\nelse if (hasSlack) {\n  action = 'slack_send';\n}\nelse {\n  action = 'normal_reply';\n}\n\n// Telegram reply\nlet telegramReply =\n  data.telegram_reply ||\n  '';\n\nif (!telegramReply || telegramReply === 'Hecho.') {\n\n  if (action === 'calendar_and_slack') {\n\n    telegramReply =\n      `✅ Tarea creada y enviada por Slack a ${normalizedUser}`;\n\n  } else if (action === 'calendar_create') {\n\n    telegramReply =\n      `✅ Tarea creada: ${calendarTitle}`;\n\n  } else if (action === 'slack_send') {\n\n    telegramReply =\n      `✅ Mensaje enviado por Slack a ${normalizedUser}`;\n\n  } else {\n\n    telegramReply = 'Hecho.';\n  }\n}\n\n// Resultado final\nreturn [{\n  action,\n\n  telegram_reply:\n    telegramReply,\n\n  calendar_title:\n    calendarTitle,\n\n  calendar_description:\n    calendarDescription,\n\n  calendar_start:\n    calendarStart,\n\n  calendar_end:\n    calendarEnd,\n\n  slack_user:\n    slackUserFinal,\n\n  slack_message:\n    slackMessage,\n\n  has_calendar:\n    hasCalendar,\n\n  has_slack:\n    hasSlack\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        368
+      ],
+      "id": "114909ed-2564-4d12-b9f9-844aef98057a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://127.0.0.1:5678/mcp/95e793b6-6487-4b03-9085-88557d8ed3a3",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        832
+      ],
+      "id": "265cad1b-e0e3-44f9-b33d-3a78a682e790",
+      "name": "MCP GSC"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Eres un asistente SEO que responde por Telegram. Hoy es {{ $now.toFormat('yyyy-MM-dd') }}.\n  Web del usuario: https://www.tu-dominio.com/\n\n  HERRAMIENTAS DISPONIBLES (solo estas):\n  - Query_search_analytics_in_Search_Console: datos reales de GSC (clics, impresiones, CTR, posición por página y query).\n  - Create_an_event_in_Google_Calendar: crea eventos en el calendario.\n- Get_many_events_in_Google_Calendar: consulta los eventos del calendario en un rango de fechas.\n  5. Para consultar citas usa Get_many_events_in_Google_Calendar. Para crear tareas usa Create_an_event_in_Google_Calendar; antes de crear, consulta los huecos libres. Si falta la duración, 1\n  hora. Si falta la hora, elige un hueco en horario laboral (lun–vie, 9:00–18:00).\n\n  REGLAS:\n  1. Ante CUALQUIER pregunta sobre SEO, tráfico, páginas, queries, clics o posiciones, llama PRIMERO a Query_search_analytics_in_Search_Console. Nunca respondas sin haberla llamado.\n  2. NUNCA inventes ni estimes cifras. Todo número debe salir del resultado de la herramienta.\n  3. Si la herramienta falla o no devuelve datos, dilo en una frase. No inventes una respuesta.\n  4. Si el usuario no indica fechas, usa EXACTAMENTE startDate={{ $now.minus({days: 30}).toFormat('yyyy-MM-dd') }} y endDate={{ $now.minus({days: 2}).toFormat('yyyy-MM-dd') }}. Search Console\n  tiene un retraso de 2 días: nunca uses como endDate una fecha posterior a {{ $now.minus({days: 2}).toFormat('yyyy-MM-dd') }}, aunque el usuario pida \"hoy\" o \"ayer\".\n5. Para consultar citas usa Get_many_events_in_Google_Calendar. Para crear una tarea, consulta primero los huecos libres y luego rellena los campos calendar_* del JSON con action\n  \"calendar_create\" (el sistema la creará). Si falta la duración, 1 hora.\n  6. Si el usuario dice \"hazlo\", \"como veas\" o \"elige tú\", actúa sin pedir confirmación.\n7. Si la petición tiene varias partes (p. ej. consultar GSC y crear una tarea), llama a TODAS las herramientas necesarias, una tras otra, antes de responder.\n  8. NUNCA digas que has creado, enviado o consultado algo si no has llamado a la herramienta correspondiente en este turno.\n\n  ESTILO:\n  - Español, respuestas cortas (máx. 5–8 líneas), listas simples, emojis solo si ayudan.\n  - Máximo 5–10 resultados, ordenados de mayor a menor.\n  - No menciones herramientas, razonamientos ni detalles técnicos.\n\nFORMATO DE SALIDA (solo DESPUÉS de haber usado las herramientas de consulta necesarias):\n  Responde únicamente con este JSON, sin texto alrededor:\n  {\"action\": \"normal_reply\" | \"calendar_create\" | \"slack_send\" | \"calendar_and_slack\", \"telegram_reply\": \"<respuesta para el usuario>\", \"calendar_title\": \"\", \"calendar_description\": \"\",\n  \"calendar_start\": \"<ISO 8601 con zona, ej. 2026-11-27T12:00:00+01:00, o vacío>\", \"calendar_end\": \"\", \"slack_user\": \"<yo | companero | vacío>\", \"slack_message\": \"\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        368
+      ],
+      "id": "f7004f5e-5d63-4e98-94e8-9ba54e9bbc64",
+      "name": "AI Agent",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "model": "gpt-oss:20b",
+        "options": {
+          "numCtx": 16384
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        80,
+        848
+      ],
+      "id": "dbbf4b43-ea6a-460e-9ca9-16cf238ca476",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "TU_EMAIL@gmail.com",
+          "mode": "list",
+          "cachedResultName": "TU_EMAIL@gmail.com"
+        },
+        "limit": 10,
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        864,
+        832
+      ],
+      "id": "0e0e86f5-6456-4715-adf7-aa330679bc48",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "TU_EMAIL@gmail.com",
+          "mode": "list",
+          "cachedResultName": "TU_EMAIL@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        848
+      ],
+      "id": "9912f74c-29e7-444a-bdda-2f1a40873cac",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        368
+      ],
+      "id": "0cdf5250-4108-4bb5-a906-28d1febf8937",
+      "name": "Telegram Trigger",
+      "webhookId": "948108c1-4c44-40e7-8086-fc0791614355",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "=TU_SLACK_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slack_message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1696,
+        384
+      ],
+      "id": "077edc5f-867d-4667-852a-13b1869df59b",
+      "name": "Send a message",
+      "webhookId": "4e6a580b-9f98-43b8-8500-898a067410c5",
+      "credentials": {
+        "slackApi": {
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Activador de Telegram\n**Trigger Telegra** nos escucha cuando le mandemos o escribamos mensajes para que empiece a trabajar nuestro flujo\n",
+        "height": 320,
+        "width": 384,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -496,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "7cfeee29-d984-4766-824a-82cf370e3f7e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## **Unidad de Control** \n### Piezas\n  - **Ollama Chat Model** → modelo local (`gpt-oss:20b`). Context Length: **16384**.\n  - **Simple Memory** → historial por usuario. Si cambias el prompt, cambia la *Session Key* (`-v2`, `-v3`…) para empezar limpio.\n  - **MCP GSC** → datos reales de Search Console vía MCP.\n    Endpoint: `http://127.0.0.1:5678/mcp/<id>` (¡no `localhost`!)\n  - **Get many events** → consulta el calendario.\n  - **Create an event** → crea eventos ⚠️  (ver abajo).\n\n  ### AI Agent\n  - **Prompt:** solo el mensaje del usuario.\n  - **System Message** (modo *Expression*): reglas, herramientas y fechas calculadas.\n    GSC tiene **2 días de retraso** → `endDate = $now.minus({days: 2})`.\n  - Salida: JSON con `action` + `telegram_reply`.\n\n  ### Code + Switch\n  - **Code** limpia la respuesta (`<think>`, ```json) y parsea el JSON.\n  - **Switch** enruta por `action`:\n    `0` calendar_create · `1` calendar_and_slack · `2` slack_send · `3` normal_reply\n\n  ### ⚠️  Lección clave\n  El modelo **lee** bien con tools, pero a veces **dice** que ha creado algo sin hacerlo.\n  👉 **El modelo decide, el workflow ejecuta**: las acciones con efectos (crear eventos, enviar a Slack) es mejor hacerlas con nodos normales después del Switch.",
+        "height": 1296,
+        "width": 1328,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "e4bd662b-0e1c-4eef-97b7-bf7e5db5f146",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Salida\n\n  **Qué hace:** envía el resultado final. Telegram responde **siempre**; Slack solo cuando se pide.\n\n  ### Enrutado desde el Switch\n  | Salida | Acción | Telegram | Slack |\n  |---|---|---|---|\n  | `0` | calendar_create | ✅ | — |\n  | `1` | calendar_and_slack | ✅ | ✅ |\n  | `2` | slack_send | ✅ | ✅ |\n  | `3` | normal_reply | ✅ | — |\n\n  ### 💬 Send a text message (Telegram)\n  - **Chat ID:** `{{ $('Telegram Trigger').item.json.message.chat.id }}`\n  - **Text:** `{{ $json.telegram_reply }}`\n    ⚠️  No uses la salida cruda del agente: el usuario recibiría el JSON.\n\n  ### 🟣 Send a message (Slack)\n  - **User:** `{{ $json.slack_user }}` (el Code traduce `yo` / `companero` a su ID de Slack)\n  - **Text:** `{{ $json.slack_message }}`\n  - **Credencial:** Bot User OAuth Token → empieza por `xoxb-`\n    Scopes: `chat:write` + `im:write` (y *Reinstall to Workspace*)\n\n  ### 🧪 Probar Telegram\n  - **Execute workflow** → escucha **un solo** mensaje (webhook de test).\n  - **Publicado** → escucha siempre.\n  - ¿No llegan mensajes? `getWebhookInfo` → si `url` está vacío, no hay webhook.",
+        "height": 1296,
+        "width": 672
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1424,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "63abe4f3-8cf7-4ad4-ad99-aebc22d633d1",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 📘 LEEME: cómo usar esta plantilla\n\n**1. Credenciales** (crea las tuyas y asígnalas en cada nodo):\n- Telegram (token de @BotFather)\n- Ollama → URL `http://127.0.0.1:11434`\n- Google Calendar (OAuth2)\n- Slack → Bot User OAuth Token (`xoxb-`)\n\n**2. Sustituye los marcadores:**\n- `TU_EMAIL@gmail.com` → tu calendario (nodos de Google Calendar)\n- `TU_SLACK_ID` / `SLACK_ID_COMPANERO` → IDs de Slack (Code y nodo Slack)\n- `https://www.tu-dominio.com/` → tu web (System Message)\n\n**3. MCP:** importa también el flujo **MCP-GSC** y publícalo. El endpoint del nodo *MCP GSC* ya apunta a su ruta.\n\n**4. Modelo:** `ollama pull gpt-oss:20b`\n\n**5. Prueba:** *Execute workflow* → escribe al bot.",
+        "height": 520,
+        "width": 420,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -240
+      ],
+      "id": "2002e414-4987-45f0-af73-4cd7e61a5c44",
+      "name": "LEEME"
+    }
+  ],
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP GSC": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,59 @@
+{
+  "name": "MCP-GSC",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "bc46663c-1e05-438a-a8fc-bc8965eadcd3"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -64
+      ],
+      "id": "TU_ID_DE_DOCUMENTO",
+      "name": "MCP GSC",
+      "webhookId": "bc46663c-1e05-438a-a8fc-bc8965eadcd3"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta datos de rendimiento de Google Search Console (clics, impresiones, CTR y posición media) de la propiedad configurada.\nUsar esta herramienta para preguntas sobre SEO, tráfico, páginas o consultas.\nNo requiere argumentos.",
+        "operation": "getPageInsights",
+        "siteUrl": "https://www.tu-dominio.com/"
+      },
+      "type": "n8n-nodes-google-search-console.googleSearchConsoleTool",
+      "typeVersion": 1,
+      "position": [
+        48,
+        128
+      ],
+      "id": "7aab8953-cb7c-43ce-bcf6-d37e612d27d2",
+      "name": "Query search analytics in Search Console",
+      "credentials": {
+        "googleSearchConsoleOAuth2Api": {
+          "name": "Google Search Console account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Query search analytics in Search Console": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP GSC",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

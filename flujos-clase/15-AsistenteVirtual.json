@@ -1,0 +1,116 @@
+{
+  "name": "15-AsistenteVirtual",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "TU_ID_DE_DOCUMENTO",
+      "name": "When chat message received",
+      "webhookId": "8e591227-3ff3-4e7e-99aa-cc01dd7def6c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=Siemre saludas con {{ $vars.saludo }}.\nSiempre te despides con {{ $vars.despedida }}.\nEres el asistente virtual de Javi donde tienes que controlar su calendario para que sepa que tiene que hacer y cuando y no se le pisen ningún evento.\nTienes que tener en cuenta que día es hoy, hoy es {{ $now }}\nTienes que manejar la información y revisar los eventos, tareas o citas que tenga en el calendario marcado y decirle si tiene o no algo marcado para hacer.\nTienes MCP Calendar donde puedes comprobar las tareas que tenemos de trabajo"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "bac34e1d-2d7e-46e2-901d-7a83020f5e46",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "b3d457ac-b7e3-4b5e-ba92-6feb12c99166",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://tu-instancia.app.n8n.cloud/mcp/6d65be1f-d1c1-4b34-a682-25272ddc3f2c",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        224
+      ],
+      "id": "e2aef855-e056-4799-b878-b881a8c4ca25",
+      "name": "MCP Calendar"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

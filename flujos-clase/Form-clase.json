@@ -1,0 +1,39 @@
+{
+  "name": "Form-clase",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Form Curso N8N",
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "html": "<!-- Your custom HTML here --->\n\n<p>Esto est un html</p>\n"
+            },
+            {
+              "fieldLabel": "Etiqueta 2",
+              "fieldType": "date"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "975ed298-2120-45d3-a74f-e2bc2ba8a7d1",
+      "name": "On form submission",
+      "webhookId": "9d448a31-fb6e-4376-b5ed-66ed98d5f117"
+    }
+  ],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

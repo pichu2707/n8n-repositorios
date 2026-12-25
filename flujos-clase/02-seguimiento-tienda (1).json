@@ -1,0 +1,168 @@
+{
+  "name": "02-seguimiento-tienda",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "destinatario@ejemplo.com",
+        "subject": "=Fuentes de conversión [{{$today.format(\"yyyy/mm/dd\")}}]",
+        "message": "={{$json[\"content\"][\"parts\"][0][\"text\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        208
+      ],
+      "id": "a1af662b-9dc9-41bf-888d-73a71908ae29",
+      "name": "Send a message",
+      "webhookId": "3ae7fc95-d7f1-4a96-839b-536bcd31ec4a",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ventas = [\n {\n    \"fuente\": \"Meta Ads\",\n    \"producto\": \"Zapatillas blancas\",\n    \"categoria\": \"Calzado\",\n    \"cantidad\": 1,\n    \"importe\": 65,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Google Ads\",\n    \"producto\": \"Camiseta negra\",\n    \"categoria\": \"Ropa\",\n    \"cantidad\": 2,\n    \"importe\": 40,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Orgánico\",\n    \"producto\": \"Pantalón vaquero\",\n    \"categoria\": \"Ropa\",\n    \"cantidad\": 1,\n    \"importe\": 55,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Meta Ads\",\n    \"producto\": \"Sudadera oversize\",\n    \"categoria\": \"Ropa\",\n    \"cantidad\": 1,\n    \"importe\": 48,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Google Ads\",\n    \"producto\": \"Gorra deportiva\",\n    \"categoria\": \"Accesorios\",\n    \"cantidad\": 3,\n    \"importe\": 18,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Orgánico\",\n    \"producto\": \"Calcetines running\",\n    \"categoria\": \"Deporte\",\n    \"cantidad\": 2,\n    \"importe\": 12,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Email Marketing\",\n    \"producto\": \"Chaqueta impermeable\",\n    \"categoria\": \"Outdoor\",\n    \"cantidad\": 1,\n    \"importe\": 95,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Afiliados\",\n    \"producto\": \"Mochila urbana\",\n    \"categoria\": \"Accesorios\",\n    \"cantidad\": 1,\n    \"importe\": 70,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Meta Ads\",\n    \"producto\": \"Botas trekking\",\n    \"categoria\": \"Outdoor\",\n    \"cantidad\": 1,\n    \"importe\": 120,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Google Ads\",\n    \"producto\": \"Cinturón cuero\",\n    \"categoria\": \"Accesorios\",\n    \"cantidad\": 2,\n    \"importe\": 25,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Orgánico\",\n    \"producto\": \"Zapatillas running\",\n    \"categoria\": \"Calzado\",\n    \"cantidad\": 1,\n    \"importe\": 89,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"TikTok Ads\",\n    \"producto\": \"Auriculares bluetooth\",\n    \"categoria\": \"Tecnología\",\n    \"cantidad\": 1,\n    \"importe\": 59,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Meta Ads\",\n    \"producto\": \"Reloj deportivo\",\n    \"categoria\": \"Tecnología\",\n    \"cantidad\": 1,\n    \"importe\": 140,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Google Ads\",\n    \"producto\": \"Camiseta técnica\",\n    \"categoria\": \"Deporte\",\n    \"cantidad\": 2,\n    \"importe\": 35,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Orgánico\",\n    \"producto\": \"Bolsa gimnasio\",\n    \"categoria\": \"Accesorios\",\n    \"cantidad\": 1,\n    \"importe\": 28,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Email Marketing\",\n    \"producto\": \"Guantes invierno\",\n    \"categoria\": \"Outdoor\",\n    \"cantidad\": 2,\n    \"importe\": 22,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"TikTok Ads\",\n    \"producto\": \"Sudadera vintage\",\n    \"categoria\": \"Ropa\",\n    \"cantidad\": 1,\n    \"importe\": 52,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Afiliados\",\n    \"producto\": \"Zapatillas skate\",\n    \"categoria\": \"Calzado\",\n    \"cantidad\": 1,\n    \"importe\": 77,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Meta Ads\",\n    \"producto\": \"Riñonera deportiva\",\n    \"categoria\": \"Accesorios\",\n    \"cantidad\": 1,\n    \"importe\": 19,\n    \"moneda\": \"EUR\"\n  },\n  {\n    \"fuente\": \"Google Ads\",\n    \"producto\": \"Polo premium\",\n    \"categoria\": \"Ropa\",\n    \"cantidad\": 1,\n    \"importe\": 44,\n    \"moneda\": \"EUR\"\n  }\n];\n\nreturn ventas.map(venta => {\n  return {\n    json: venta\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        208
+      ],
+      "id": "a1c97031-0b2b-485d-ad8f-aa52b9ae894b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      ventas: items.map(i => i.json)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        208
+      ],
+      "id": "2246c6b0-a063-4b02-a3a7-3a5a64eb5430",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "content": "## Envío de insights por Email\n**Ollama** Es el agente que nos preparará esos insights",
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "743708d7-aba6-4db0-a194-0342d1e5fb20",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analiza las siguientes ventas en JSON:\n\n{{ JSON.stringify($json) }}\n\nGenera un informe de ventas en formato HTML para enviar directamente por email desde n8n.\n\nIMPORTANTE:\n\n* Devuelve ÚNICAMENTE el código HTML final.\n* No incluyas explicaciones antes ni después.\n* No uses bloques Markdown.\n* No envuelvas el HTML entre `html ni `.\n* No incluyas etiquetas <!DOCTYPE html>, <html>, <head> ni <body>.\n* Usa HTML compatible con email.\n* Usa CSS inline en cada elemento.\n* Evita JavaScript, fuentes externas, media queries complejas y estilos dentro de <style>.\n* El resultado debe poder insertarse directamente como cuerpo HTML del email.\n\nEl informe debe incluir:\n\n1. Fuente con más conversiones, entendiendo conversiones como mayor cantidad vendida.\n2. Fuente que más factura.\n3. Fuente que menos factura.\n4. Fuente que menos convierte.\n5. Análisis agrupado por categorías.\n6. Resumen final con insights de negocio.\n7. Diseño visual profesional, claro y óptimo para email.\n\nEstructura recomendada:\n\n* Cabecera con título del informe.\n* Bloque de KPIs principales en tarjetas.\n* Tabla resumen por fuente.\n* Tabla resumen por categoría.\n* Sección de insights de negocio.\n* Cierre breve indicando que el reporte ha sido generado automáticamente.\n\nFormato:\n\n* Usa un contenedor principal con ancho máximo de 720px.\n* Usa colores suaves, bordes redondeados y buena separación visual.\n* Las tablas deben tener bordes sutiles y encabezados destacados.\n* Los importes deben mostrarse en euros.\n* El texto debe estar en español.\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        208
+      ],
+      "id": "TU_ID_DE_DOCUMENTO",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2bc4452a-f142-4111-9c2d-59dd1366b54b",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

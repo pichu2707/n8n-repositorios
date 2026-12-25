@@ -1,0 +1,87 @@
+{
+  "name": "MCP-GSC",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "95e793b6-6487-4b03-9085-88557d8ed3a3",
+        "instructions": "Query search analytics in Search Console"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f950de09-ae36-41f8-8879-0773c2b9b142",
+      "name": "MCP GSC",
+      "webhookId": "95e793b6-6487-4b03-9085-88557d8ed3a3"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Query Google Search Console performance data (clicks, impressions, CTR, average position) for a verified site.\n  Use this when the user asks about SEO performance, traffic from Google, top pages, top queries, or ranking changes.\n  Inputs: site URL (e.g. \"sc-domain:example.com\" or \"https://example.com/\"), start date and end date (YYYY-MM-DD), and optional dimensions (page, query, country, device).\n",
+        "operation": "getPageInsights",
+        "siteUrl": "=https://www.tu-dominio.com/",
+        "dateRangeMode": "custom",
+        "startDate": "={{ $fromAI('startDate', 'Start date in YYYY-MM-DD', 'string') }}",
+        "endDate": "={{ $fromAI('endDate', 'End date in YYYY-MM-DD', 'string') }}",
+        "rowLimit": 25,
+        "dimensions": [
+          "page",
+          "query"
+        ],
+        "filters": {
+          "filter": []
+        }
+      },
+      "type": "n8n-nodes-google-search-console.googleSearchConsoleTool",
+      "typeVersion": 1,
+      "position": [
+        96,
+        192
+      ],
+      "id": "c51de9b9-7e57-4be9-9f8c-f7123ba4cbfe",
+      "name": "Query search analytics in Search Console",
+      "credentials": {
+        "googleSearchConsoleOAuth2Api": {
+          "name": "Google Search Console account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 📘 LEEME: servidor MCP de Search Console\n\n1. Crea la credencial **Google Search Console (OAuth2)** y asígnala al nodo de GSC.\n2. En *Site URL* cambia `https://www.tu-dominio.com/` por tu propiedad verificada.\n3. **Publica** el workflow: la URL de producción del *MCP Server Trigger* solo sirve la versión publicada.\n4. Comprueba la URL del trigger: debe coincidir con el endpoint del nodo *MCP GSC* del flujo del agente.\n\n💡 GSC tiene ~2 días de retraso en los datos.",
+        "height": 520,
+        "width": 420,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "f138d7d6-eb72-47c2-a183-27f984404ced",
+      "name": "LEEME"
+    }
+  ],
+  "connections": {
+    "Query search analytics in Search Console": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP GSC",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}

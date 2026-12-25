@@ -1,0 +1,17 @@
+# Local tooling
+.atl/
+.lzr/
+
+# n8n local data
+.n8n/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and system files
+node_modules/
+.DS_Store

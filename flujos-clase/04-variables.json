@@ -1,0 +1,62 @@
+{
+  "name": "04-variables",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "53c0e0fd-4530-4f34-b540-29a385cbebea",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "TU_ID_DE_DOCUMENTO",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $workflow.name }}\n{{ $vars.saludo }}\n{{ $vars.despedida }}\n{{ $vars.NombreCurso }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c8d4f455-bc29-468d-9444-2b13d5ad2038",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "name": "Google Docs OAuth2 API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "tags": []
+}
