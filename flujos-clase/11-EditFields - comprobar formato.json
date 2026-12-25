@@ -54,10 +54,10 @@
           "conditions": [
             {
               "id": "c60ef429-9496-4db6-9d1e-62f4b06d0df7",
-              "leftValue": "={{ $json.error }}",
+              "leftValue": "={{ $json.workflow.error }}",
               "rightValue": "",
               "operator": {
-                "type": "string",
+                "type": "object",
                 "operation": "exists",
                 "singleValue": true
               }

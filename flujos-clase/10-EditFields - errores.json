@@ -42,8 +42,8 @@
             },
             {
               "id": "25e3473e-473d-4597-97e2-a19556836083",
-              "name": "workflow",
-              "value": "={{ \n  {\n    id: $json.execution.id,\n    error: $json.execution.error.message,\n    mode: $json.execution.error.mode\n  }\n}}",
+              "name": "execution",
+              "value": "={{ \n  {\n    id: $json.execution.id,\n    error: $json.execution.error.message,\n    mode: $json.execution.mode\n  }\n}}",
               "type": "object"
             }
           ]
